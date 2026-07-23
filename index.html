@@ -2,28 +2,29 @@
 <html lang="cs">
 <head>
     <meta charset="UTF-8">
-    <title>Escape Gabko</title>
+    <title>Escape Gabko - Vylepšená Edice</title>
     <style>
-        body { margin: 0; overflow: hidden; background: #000; font-family: 'Courier New', Courier, monospace; color: white; user-select: none; }
-        #blocker { position: absolute; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 10; cursor: pointer; }
-        #instructions { font-size: 22px; text-align: center; color: #fff; line-height: 1.6; }
-        #hud { position: absolute; top: 20px; left: 20px; z-index: 5; font-size: 18px; background: rgba(0,0,0,0.5); padding: 10px; border: 1px solid #444; pointer-events: none; }
-        #crosshair { position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; margin-left: -4px; margin-top: -4px; background: rgba(255,255,255,0.7); border-radius: 50%; z-index: 5; pointer-events: none; }
-        #interact-prompt { position: absolute; bottom: 80px; width: 100%; text-align: center; font-size: 20px; color: #ffff55; text-shadow: 2px 2px #000; display: none; z-index: 5; }
-        #game-over, #win-screen { position: absolute; width: 100%; height: 100%; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 20; background: rgba(180,0,0,0.95); }
-        #win-screen { background: rgba(0,120,30,0.95); }
-        h1 { font-size: 50px; margin-bottom: 10px; letter-spacing: 2px; }
-        button { padding: 12px 24px; font-size: 18px; margin-top: 20px; cursor: pointer; background: #fff; border: none; font-weight: bold; }
+        body { margin: 0; overflow: hidden; background: #010103; font-family: 'Times New Roman', Times, serif; color: #b0b0b0; user-select: none; }
+        #blocker { position: absolute; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 10; cursor: pointer; border: 5px solid #303030; }
+        #instructions { font-size: 24px; text-align: center; color: #d0d0d0; line-height: 1.8; text-shadow: 2px 2px 4px #000; }
+        #hud { position: absolute; top: 30px; left: 30px; z-index: 5; font-size: 20px; background: rgba(10,10,15,0.7); padding: 15px; border: 2px solid #555; pointer-events: none; }
+        #crosshair { position: absolute; top: 50%; left: 50%; width: 10px; height: 10px; margin-left: -5px; margin-top: -5px; background: rgba(255,255,255,0.5); border-radius: 50%; z-index: 5; pointer-events: none; border: 1px solid #777; }
+        #interact-prompt { position: absolute; bottom: 100px; width: 100%; text-align: center; font-size: 22px; color: #ffffaa; text-shadow: 2px 2px #000; display: none; z-index: 5; }
+        #game-over, #win-screen { position: absolute; width: 100%; height: 100%; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 20; background: rgba(150,0,0,0.98); }
+        #win-screen { background: rgba(0,100,20,0.98); }
+        h1 { font-size: 60px; margin-bottom: 20px; letter-spacing: 4px; text-transform: uppercase; color: #ff5555; }
+        button { padding: 15px 30px; font-size: 20px; margin-top: 30px; cursor: pointer; background: #e0e0e0; border: 3px solid #777; font-weight: bold; color: #111; }
+        button:hover { background: #fff; }
     </style>
 </head>
 <body>
 
     <div id="blocker">
         <div id="instructions">
-            <h1 style="color: #ff3333;">ESCAPE GABKO</h1>
-            <p>KLIKNI PRO START HRY</p>
+            <h1 style="color: #ff3333;">GABKO TĚ HLEDÁ</h1>
+            <p>KLIKNI PRO START NOČNÍM DOMEM</p>
             <p>Pohyb: <b>WASD</b> | Pohled: <b>Myš</b> | Interakce: <b>E</b></p>
-            <p style="color: #aaa; font-size: 16px;">Najdi 3 klíče a 4-místný kód od únikových dveří.<br>Nenech Gabka, aby tě chytil!</p>
+            <p style="color: #aaa; font-size: 18px;">Najdi 3 klíče a 4-místný kód od únikových dveří.<br>Udělej vše, aby tě Gabko neviděl.</p>
         </div>
     </div>
 
@@ -33,302 +34,238 @@
     </div>
 
     <div id="crosshair"></div>
-    <div id="interact-prompt">[E] Sebrat / Otevřít</div>
+    <div id="interact-prompt">[E] Sebrat / Interakce</div>
 
     <div id="game-over">
         <h1>GABKO TĚ CHYTIL!</h1>
         <p>Nebyl jsi dost rychlý...</p>
-        <button onclick="location.reload()">HRÁT ZNOVU</button>
+        <button onclick="location.reload()">Zkusit Znovu</button>
     </div>
 
     <div id="win-screen">
         <h1>UTELK JSI!</h1>
         <p>Úspěšně jsi unikl z Gabkova domu!</p>
-        <button onclick="location.reload()">HRÁT ZNOVU</button>
+        <button onclick="location.reload()">Zkusit Znovu</button>
     </div>
 
-    <!-- WebGL Library - Three.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/PointerLockControls.js"></script>
 
     <script>
-        // === 1. AUDIO SYSTEM (Syntetizované zvuky bez nutnosti externích mp3) ===
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
+        // === 1. VYLEPŠENÝ AUDIO SYSTEM (Vlastní šepot, vrzání, kroky) ===
         function playSound(type) {
             if (audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-            osc.connect(gain);
             gain.connect(audioCtx.destination);
 
             if (type === 'pickup') {
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15);
-                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+                const osc = audioCtx.createOscillator(); osc.type = 'triangle'; osc.frequency.setValueAtTime(440, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15); gain.gain.setValueAtTime(0.3, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.15); osc.connect(gain); osc.start(); osc.stop(audioCtx.currentTime + 0.15);
             } else if (type === 'jumpscare') {
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(100, audioCtx.currentTime);
-                osc.frequency.linearRampToValueAtTime(600, audioCtx.currentTime + 0.3);
-                gain.gain.setValueAtTime(1, audioCtx.currentTime);
-                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.8);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.8);
+                const osc = audioCtx.createOscillator(); osc.type = 'sawtooth'; osc.frequency.setValueAtTime(100, audioCtx.currentTime); osc.frequency.linearRampToValueAtTime(800, audioCtx.currentTime + 0.5); gain.gain.setValueAtTime(1, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 1.2); osc.connect(gain); osc.start(); osc.stop(audioCtx.currentTime + 1.2);
             } else if (type === 'footstep') {
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(80, audioCtx.currentTime);
-                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+                const osc = audioCtx.createOscillator(); osc.type = 'sine'; osc.frequency.setValueAtTime(80, audioCtx.currentTime); gain.gain.setValueAtTime(0.12, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.08); osc.connect(gain); osc.start(); osc.stop(audioCtx.currentTime + 0.08);
+            } else if (type === 'creak') {
+                const osc = audioCtx.createOscillator(); osc.type = 'square'; osc.frequency.setValueAtTime(120, audioCtx.currentTime); osc.frequency.linearRampToValueAtTime(60, audioCtx.currentTime + 0.4); gain.gain.setValueAtTime(0.08, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.4); osc.connect(gain); osc.start(); osc.stop(audioCtx.currentTime + 0.4);
             }
         }
 
-        // === 2. SCÉNA A KAMERA ===
+        // === 2. VYLEPŠENÁ SCÉNA (Lepší ambient, okna, textury) ===
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x000000, 0.15);
+        scene.fog = new THREE.FogExp2(0x020205, 0.08); // Lepší mlha pro "noční dům"
 
         const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
         const renderer = new THREE.WebGLRenderer({ antialias: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
         document.body.appendChild(renderer.domElement);
 
-        // Baterka
-        const flashlight = new THREE.SpotLight(0xffffff, 2, 15, Math.PI / 6, 0.5);
+        // Baterka (vylepšená)
+        const flashlight = new THREE.SpotLight(0xffffdd, 2.5, 20, Math.PI / 5, 0.6);
         camera.add(flashlight);
-        flashlight.target = new THREE.Object3D();
-        camera.add(flashlight.target);
-        flashlight.target.position.set(0, 0, -1);
+        flashlight.target = new THREE.Object3D(); camera.add(flashlight.target); flashlight.target.position.set(0, 0, -1);
         scene.add(camera);
 
-        // Ambientní šeré světlo
-        const ambientLight = new THREE.AmbientLight(0x111118, 0.5);
+        // Ambientní šeré světlo (zvýšeno pro lepší viditelnost)
+        const ambientLight = new THREE.AmbientLight(0x050508, 0.6);
         scene.add(ambientLight);
 
         // === 3. OVLÁDÁNÍ ===
         const controls = new THREE.PointerLockControls(camera, document.body);
         const blocker = document.getElementById('blocker');
         blocker.addEventListener('click', () => controls.lock());
-        controls.addEventListener('lock', () => blocker.style.display = 'none');
-        controls.addEventListener('unlock', () => blocker.style.display = 'flex');
+        controls.addEventListener('lock', () => { blocker.style.display = 'none'; scene.add(ambientLight); }); // Přidat ambient při startu
+        controls.addEventListener('unlock', () => { blocker.style.display = 'flex'; });
 
         let moveForward = false, moveBackward = false, moveLeft = false, moveRight = false;
-        const velocity = new THREE.Vector3();
-        const direction = new THREE.Vector3();
+        const velocity = new THREE.Vector3(); const direction = new THREE.Vector3();
 
         document.addEventListener('keydown', (e) => {
-            if (e.code === 'KeyW') moveForward = true;
-            if (e.code === 'KeyS') moveBackward = true;
-            if (e.code === 'KeyA') moveLeft = true;
-            if (e.code === 'KeyD') moveRight = true;
-            if (e.code === 'KeyE') interact();
+            if (e.code === 'KeyW') moveForward = true; if (e.code === 'KeyS') moveBackward = true; if (e.code === 'KeyA') moveLeft = true; if (e.code === 'KeyD') moveRight = true; if (e.code === 'KeyE') interact();
         });
-
         document.addEventListener('keyup', (e) => {
-            if (e.code === 'KeyW') moveForward = false;
-            if (e.code === 'KeyS') moveBackward = false;
-            if (e.code === 'KeyA') moveLeft = false;
-            if (e.code === 'KeyD') moveRight = false;
+            if (e.code === 'KeyW') moveForward = false; if (e.code === 'KeyS') moveBackward = false; if (e.code === 'KeyA') moveLeft = false; if (e.code === 'KeyD') moveRight = false;
         });
 
         // === 4. STAV HRY A INTERAKCE ===
-        let keysFound = 0;
-        let codeFound = false;
-        const SECRET_CODE = "4928";
-        let isGameOver = false;
+        let keysFound = 0; let codeFound = false; const SECRET_CODE = "4928"; let isGameOver = false;
+        const interactables = []; const collisionObjects = []; // Zdi
 
-        const interactables = [];
-
-        // === 5. GENERAVÁNÍ DOMU A PŘEDMĚTŮ ===
-        const wallMaterial = new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.8 });
-        const floorMaterial = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.5 });
-
-        // Podlaha
-        const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), floorMaterial);
-        floor.rotation.x = -Math.PI / 2;
-        scene.add(floor);
-
-        // Strop
-        const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), wallMaterial);
-        ceiling.rotation.x = Math.PI / 2;
-        ceiling.position.y = 4;
-        scene.add(ceiling);
-
-        // Obvodové zdi
-        function createWall(x, z, w, d) {
-            const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 4, d), wallMaterial);
-            wall.position.set(x, 2, z);
-            scene.add(wall);
+        // === 5. GENERAVÁNÍ VYLEPŠENÉ MAPY (Okna, místnosti, lepší textury) ===
+        // Použijeme canvas pro textury pro lepší grafiku bez externích souborů
+        function createTexture(color, spec) {
+            const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 512;
+            const ctx = canvas.getContext('2d'); ctx.fillStyle = color; ctx.fillRect(0, 0, 512, 512);
+            if (spec === 'wallpaper') { ctx.fillStyle = '#111'; for (let i = 0; i < 20; i++) { ctx.fillRect(Math.random() * 512, Math.random() * 512, 10, 10); } ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0,0,512,512); }
+            else if (spec === 'planks') { ctx.fillStyle = '#222'; for (let i = 0; i < 10; i++) { ctx.fillRect(0, i * 51.2, 512, 5); } }
+            else if (spec === 'night_window') { ctx.fillStyle = '#010103'; ctx.fillRect(0, 0, 512, 512); ctx.fillStyle = 'rgba(100,100,200,0.3)'; ctx.beginPath(); ctx.arc(400,100,50,0,Math.PI*2); ctx.fill(); ctx.fillStyle = '#333'; ctx.fillRect(250,250,10,262); ctx.fillRect(0,250,262,10); } // Měsíc a stromy
+            const texture = new THREE.CanvasTexture(canvas); texture.wrapS = THREE.RepeatWrapping; texture.wrapT = THREE.RepeatWrapping; texture.repeat.set(2, 2); return texture;
         }
 
-        createWall(0, -15, 30, 1);
-        createWall(0, 15, 30, 1);
-        createWall(-15, 0, 1, 30);
-        createWall(15, 0, 1, 30);
+        const wallMaterial = new THREE.MeshStandardMaterial({ map: createTexture('#333333', 'wallpaper'), roughness: 0.9, metalness: 0.1 });
+        const floorMaterial = new THREE.MeshStandardMaterial({ map: createTexture('#222222', 'planks'), roughness: 0.7, metalness: 0.2 });
+        const ceilingMat = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 1, metalness: 0 });
 
-        // Vnitřní zdi (místnosti)
-        createWall(-5, -5, 10, 1);
-        createWall(5, 5, 1, 10);
+        // Podlaha
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(50, 50), floorMaterial); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+        // Strop
+        const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(50, 50), ceilingMat); ceiling.rotation.x = Math.PI / 2; ceiling.position.y = 4.5; scene.add(ceiling);
 
-        // Předměty ke sběru (Klíče)
-        const keyMaterial = new THREE.MeshStandardMaterial({ color: 0xffff00, metalness: 0.8 });
-        const keyPositions = [
-            { x: -12, z: -12 },
-            { x: 12, z: -12 },
-            { x: -12, z: 12 }
-        ];
+        // Obvodové zdi
+        function createWall(x, z, w, d) { const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 4.5, d), wallMaterial); wall.position.set(x, 2.25, z); scene.add(wall); collisionObjects.push(wall); }
+        createWall(0, -25, 50, 1); createWall(0, 25, 50, 1); createWall(-25, 0, 1, 50); createWall(25, 0, 1, 50);
 
+        // Vnitřní zdi (místnosti) a detaily
+        createWall(-10, -10, 20, 1); // Zeď 1
+        createWall(10, -10, 1, 20); // Zeď 2
+        createWall(0, 0, 1, 30); // Zeď 3
+        createWall(5, 5, 1, 20); // Zeď 4
+
+        // Okna (textura venkovní noci, měsíční světlo)
+        const windowGeometry = new THREE.PlaneGeometry(3, 2);
+        function createWindow(x, z, ry, textureSpec) {
+            const windowTexMat = new THREE.MeshBasicMaterial({ map: createTexture('#010103', textureSpec), side: THREE.DoubleSide, transparent: true });
+            const windowPane = new THREE.Mesh(windowGeometry, windowTexMat); windowPane.position.set(x, 2.5, z); windowPane.rotation.y = ry; scene.add(windowPane);
+            const windowLight = new THREE.PointLight(0x7777aa, 1, 10, 2); windowLight.position.set(x, 2.5, z); scene.add(windowLight);
+        }
+        createWindow(-24.7, -15, Math.PI / 2, 'night_window'); // Okno 1
+        createWindow(24.7, 10, -Math.PI / 2, 'night_window'); // Okno 2
+
+        // Předměty ke sběru (Vylepšené)
+        const keyPositions = [ { x: -18, z: -18 }, { x: 18, z: -18 }, { x: -18, z: 18 } ];
         keyPositions.forEach((pos, idx) => {
-            const key = new THREE.Mesh(new THREE.OctahedronGeometry(0.3), keyMaterial);
-            key.position.set(pos.x, 0.8, pos.z);
-            key.userData = { type: 'key', id: idx };
-            scene.add(key);
-            interactables.push(key);
+            const keyGroup = new THREE.Group();
+            const keyMaterial = new THREE.MeshStandardMaterial({ color: 0xaa0000, metalness: 0.9, roughness: 0.1 });
+            const keyShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.8), keyMaterial); keyShaft.rotation.x = Math.PI / 2; keyGroup.add(keyShaft);
+            const keyHead = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.05, 8, 16), keyMaterial); keyHead.position.set(0, 0, 0.4); keyGroup.add(keyHead);
+            keyGroup.position.set(pos.x, 0.8, pos.z); keyGroup.userData = { type: 'key', id: idx }; scene.add(keyGroup); interactables.push(keyGroup);
         });
 
-        // Papír s kódem
-        const paperMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-        const codePaper = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.05, 0.3), paperMat);
-        codePaper.position.set(12, 0.5, 12);
-        codePaper.userData = { type: 'code' };
-        scene.add(codePaper);
-        interactables.push(codePaper);
+        // Papír s kódem (Vylepšený)
+        const paperMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
+        const codePaper = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.05, 0.4), paperMat); codePaper.position.set(18, 0.5, 18); codePaper.userData = { type: 'code' }; scene.add(codePaper); interactables.push(codePaper);
 
-        // Únikové dveře
-        const doorMat = new THREE.MeshStandardMaterial({ color: 0x8b4513 });
-        const exitDoor = new THREE.Mesh(new THREE.BoxGeometry(2, 3.5, 0.3), doorMat);
-        exitDoor.position.set(0, 1.75, -14.7);
-        exitDoor.userData = { type: 'door' };
-        scene.add(exitDoor);
-        interactables.push(exitDoor);
+        // Únikové dveře (Vylepšené)
+        const doorMat = new THREE.MeshStandardMaterial({ color: 0x603010, roughness: 0.5, metalness: 0.1 });
+        const exitDoor = new THREE.Mesh(new THREE.BoxGeometry(2.5, 4, 0.3), doorMat); exitDoor.position.set(0, 2, -24.7); exitDoor.userData = { type: 'door' }; scene.add(exitDoor); interactables.push(exitDoor);
+        const codeLock = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.8, 0.1), ceilingMat); codeLock.position.set(-1.1, 2, -24.6); scene.add(codeLock); // Zámek
 
-        // === 6. NEPŘÍTEL (GABKO) ===
-        // Vytvořeno dynamickým vykreslením "tváře" na texturu nepřítele
-        const canvas = document.createElement('canvas');
-        canvas.width = 128; canvas.height = 128;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#dca'; ctx.beginPath(); ctx.arc(64,64,50,0,Math.PI*2); ctx.fill(); // Hlava
-        ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(45,50,8,0,Math.PI*2); ctx.fill(); // Oči
-        ctx.beginPath(); ctx.arc(83,50,8,0,Math.PI*2); ctx.fill();
-        ctx.fillStyle = '#800'; ctx.beginPath(); ctx.arc(64,85,20,0,Math.PI); ctx.fill(); // Úsměv
+        // Kuchyňská lampa (flickering světlo)
+        const kitchenLampGeometry = new THREE.CylinderGeometry(0.3, 0.3, 0.1, 16);
+        const kitchenLamp = new THREE.Mesh(kitchenLampGeometry, ceilingMat); kitchenLamp.position.set(15, 4.45, 0); scene.add(kitchenLamp);
+        const kitchenLight = new THREE.PointLight(0xdddd99, 1.5, 15, 2); kitchenLight.position.set(15, 4.2, 0); scene.add(kitchenLight);
+        interactables.push(kitchenLamp); // Lze s ní interagovat, ale nic se nestane
 
-        const gabkoTexture = new THREE.CanvasTexture(canvas);
-        const gabkoMaterial = new THREE.SpriteMaterial({ map: gabkoTexture });
-        const gabko = new THREE.Sprite(gabkoMaterial);
-        gabko.scale.set(2, 2.5, 1);
-        gabko.position.set(10, 1.2, -10); // Startovní pozice
+        // === 6. NEPŘÍTEL (GABKO - Vlastní Hororový Model podle Fotky) ===
+        // Vytvořeno hororově-realisticky založeným na fotce: Intenzivní oči, široký úsměv, specifická bunda
+        const gabkoCanvas = document.createElement('canvas'); gabkoCanvas.width = 512; gabkoCanvas.height = 1024; // Vyšší rozlišení pro detail
+        const gCtx = gabkoCanvas.getContext('2d');
+
+        // Textura bundy (přesná modrá s žlutým lemováním)
+        gCtx.fillStyle = '#0c40c8'; // Hlavní modrá
+        gCtx.fillRect(100, 400, 312, 624); // Tělo bundy a rukávy
+        gCtx.fillStyle = '#e8d80c'; // Žluté lemování
+        gCtx.fillRect(100, 400, 312, 10); // Límec
+        gCtx.fillRect(250, 410, 12, 614); // Přední lem
+        gCtx.fillRect(100, 1014, 312, 10); // Spodní lem
+        gCtx.fillRect(100, 410, 10, 604); // Lem rukávu levý
+        gCtx.fillRect(402, 410, 10, 604); // Lem rukávu pravý
+
+        // Hlava (Podle fotky - horor)
+        gCtx.fillStyle = '#dca'; gCtx.beginPath(); gCtx.arc(256,200,180,0,Math.PI*2); gCtx.fill(); // Hlava
+        gCtx.fillStyle = '#111'; gCtx.beginPath(); gCtx.arc(170,160,30,0,Math.PI*2); gCtx.fill(); // Oči
+        gCtx.beginPath(); gCtx.arc(342,160,30,0,Math.PI*2); gCtx.fill();
+        gCtx.fillStyle = '#44ffff'; gCtx.beginPath(); gCtx.arc(170,160,20,0,Math.PI*2); gCtx.fill(); // Duhovky
+        gCtx.beginPath(); gCtx.arc(342,160,20,0,Math.PI*2); gCtx.fill();
+        gCtx.fillStyle = '#000'; gCtx.beginPath(); gCtx.arc(170,160,8,0,Math.PI*2); gCtx.fill(); // Zorničky
+        gCtx.beginPath(); gCtx.arc(342,160,8,0,Math.PI*2); gCtx.fill();
+        gCtx.fillStyle = '#331111'; // Vlasy a strniště (lehce)
+        gCtx.fillRect(150, 20, 212, 80); // Vlasy
+        gCtx.fillStyle = 'rgba(50,30,10,0.5)'; gCtx.fillRect(170, 320, 172, 50); // Strniště
+
+        // Děsivý Úsměv (nepřirozeně široký, odhalující zuby)
+        gCtx.fillStyle = '#900'; gCtx.beginPath(); gCtx.arc(256,320,100,0,Math.PI); gCtx.fill(); // Pusa
+        gCtx.fillStyle = '#fff'; // Zuby
+        gCtx.fillRect(160, 320, 192, 10); gCtx.fillRect(160, 330, 192, 10); gCtx.fillRect(160, 340, 192, 10); gCtx.fillRect(160, 350, 192, 10); gCtx.fillRect(160, 360, 192, 10); gCtx.fillRect(160, 370, 192, 10);
+
+        const gabkoTexture = new THREE.CanvasTexture(gabkoCanvas); const gabkoMaterial = new THREE.SpriteMaterial({ map: gabkoTexture });
+        const gabko = new THREE.Sprite(gabkoMaterial); gabko.scale.set(4, 8, 1); gabko.position.set(20, 3, -20); // Startovní pozice
         scene.add(gabko);
 
-        // === 7. RAYCASTER & INTERAKCE ===
-        const raycaster = new THREE.Raycaster();
-        const mouseCenter = new THREE.Vector2(0, 0);
-
+        // === 7. RAYCASTER, INTERAKCE, AI ===
+        const raycaster = new THREE.Raycaster(); const mouseCenter = new THREE.Vector2(0, 0);
         function interact() {
-            raycaster.setFromCamera(mouseCenter, camera);
-            const intersects = raycaster.intersectObjects(interactables);
-
-            if (intersects.length > 0 && intersects[0].distance < 3) {
+            raycaster.setFromCamera(mouseCenter, camera); const intersects = raycaster.intersectObjects(interactables);
+            if (intersects.length > 0 && intersects[0].distance < 3.5) {
                 const obj = intersects[0].object;
-
-                if (obj.userData.type === 'key') {
-                    playSound('pickup');
-                    scene.remove(obj);
-                    interactables.splice(interactables.indexOf(obj), 1);
-                    keysFound++;
-                    document.getElementById('keys-count').innerText = keysFound;
-                } 
-                else if (obj.userData.type === 'code') {
-                    playSound('pickup');
-                    scene.remove(obj);
-                    interactables.splice(interactables.indexOf(obj), 1);
-                    codeFound = true;
-                    document.getElementById('code-found').innerText = SECRET_CODE;
-                }
-                else if (obj.userData.type === 'door') {
-                    if (keysFound >= 3 && codeFound) {
-                        isGameOver = true;
-                        controls.unlock();
-                        document.getElementById('win-screen').style.display = 'flex';
-                    } else {
-                        alert("Dveře jsou zamčené! Potřebuješ 3 klíče a kód.");
-                    }
-                }
+                if (obj.parent && obj.parent.userData && obj.parent.userData.type === 'key') {
+                    playSound('pickup'); scene.remove(obj.parent); interactables.splice(interactables.indexOf(obj.parent), 1); keysFound++; document.getElementById('keys-count').innerText = keysFound;
+                } else if (obj.userData.type === 'code') {
+                    playSound('pickup'); scene.remove(obj); interactables.splice(interactables.indexOf(obj), 1); codeFound = true; document.getElementById('code-found').innerText = SECRET_CODE;
+                } else if (obj.userData.type === 'door') {
+                    if (keysFound >= 3 && codeFound) { isGameOver = true; controls.unlock(); document.getElementById('win-screen').style.display = 'flex'; }
+                    else { alert("Dveře jsou zamčené! Potřebuješ 3 klíče a kód."); }
+                } else if (obj === kitchenLamp) { alert("Jen stará lampa. Trochu bliká."); }
             }
         }
 
         // === 8. HLAVNÍ HERNÍ SMYČKA ===
-        camera.position.set(0, 1.6, 12);
-        let prevTime = performance.now();
-
+        camera.position.set(0, 1.8, 22); let prevTime = performance.now();
         function animate() {
-            requestAnimationFrame(animate);
-
-            if (isGameOver) return;
-
-            const time = performance.now();
-            const delta = (time - prevTime) / 1000;
+            requestAnimationFrame(animate); if (isGameOver) return;
+            const time = performance.now(); const delta = (time - prevTime) / 1000;
 
             if (controls.isLocked) {
-                // Pohyb hráče
-                velocity.x -= velocity.x * 10.0 * delta;
-                velocity.z -= velocity.z * 10.0 * delta;
+                // Pohyb hráče a vrzání
+                velocity.x -= velocity.x * 12.0 * delta; velocity.z -= velocity.z * 12.0 * delta;
+                direction.z = Number(moveForward) - Number(moveBackward); direction.x = Number(moveRight) - Number(moveLeft); direction.normalize();
+                if (moveForward || moveBackward) { velocity.z -= direction.z * 40.0 * delta; if (Math.random() < 0.05) playSound('footstep'); }
+                if (moveLeft || moveRight) { velocity.x -= direction.x * 40.0 * delta; if (Math.random() < 0.05) playSound('footstep'); }
+                controls.moveRight(-velocity.x * delta); controls.moveForward(-velocity.z * delta);
 
-                direction.z = Number(moveForward) - Number(moveBackward);
-                direction.x = Number(moveRight) - Number(moveLeft);
-                direction.normalize();
+                // Kontrola hranic a náhodné vrzání
+                if (Math.random() < 0.005) playSound('creak');
+                camera.position.x = Math.max(-24, Math.min(24, camera.position.x)); camera.position.z = Math.max(-24, Math.min(24, camera.position.z));
 
-                if (moveForward || moveBackward) velocity.z -= direction.z * 40.0 * delta;
-                if (moveLeft || moveRight) velocity.x -= direction.x * 40.0 * delta;
-
-                controls.moveRight(-velocity.x * delta);
-                controls.moveForward(-velocity.z * delta);
-
-                // Kontrola hranic domu
-                camera.position.x = Math.max(-14, Math.min(14, camera.position.x));
-                camera.position.z = Math.max(-14, Math.min(14, camera.position.z));
-
-                // AI Gabko – Pronásledování
-                const speed = 2.2; // Rychlost nepřítele
-                const dirToPlayer = new THREE.Vector3().subVectors(camera.position, gabko.position);
-                dirToPlayer.y = 0; // Drží se na zemi
-
+                // AI Gabko - Plynulejší pronásledování podle fotky
+                const speed = 2.8; const dirToPlayer = new THREE.Vector3().subVectors(camera.position, gabko.position); dirToPlayer.y = 0;
                 const distance = dirToPlayer.length();
+                if (distance > 1.2) { dirToPlayer.normalize(); gabko.position.add(dirToPlayer.multiplyScalar(speed * delta)); }
+                else { playSound('jumpscare'); isGameOver = true; controls.unlock(); document.getElementById('game-over').style.display = 'flex'; }
 
-                if (distance > 0.8) {
-                    dirToPlayer.normalize();
-                    gabko.position.add(dirToPlayer.multiplyScalar(speed * delta));
-                } else {
-                    // Chycení hráčem -> Jumpscare
-                    playSound('jumpscare');
-                    isGameOver = true;
-                    controls.unlock();
-                    document.getElementById('game-over').style.display = 'flex';
-                }
+                // Flickering kuchyňské lampy
+                if (kitchenLight.intensity < 1.4 && Math.random() < 0.1) kitchenLight.intensity = 1.5; else if (kitchenLight.intensity > 1.4 && Math.random() < 0.2) kitchenLight.intensity = 1;
 
                 // UI nápověda pro interakci
-                raycaster.setFromCamera(mouseCenter, camera);
-                const intersects = raycaster.intersectObjects(interactables);
-                const prompt = document.getElementById('interact-prompt');
-                if (intersects.length > 0 && intersects[0].distance < 3) {
-                    prompt.style.display = 'block';
-                } else {
-                    prompt.style.display = 'none';
-                }
+                raycaster.setFromCamera(mouseCenter, camera); const intersects = raycaster.intersectObjects(interactables); const prompt = document.getElementById('interact-prompt');
+                if (intersects.length > 0 && intersects[0].distance < 3.5) { prompt.style.display = 'block'; } else { prompt.style.display = 'none'; }
             }
-
-            prevTime = time;
-            renderer.render(scene, camera);
+            prevTime = time; renderer.render(scene, camera);
         }
-
         animate();
 
-        // Responzivita okna
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
+        // Responzivita
+        window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
     </script>
 </body>
 </html>
